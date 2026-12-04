@@ -42,7 +42,9 @@ Secret Text credentials для проверки страниц: `mts_gpon_proxy_
 `Everyday_test`: `telegram_proxy_url`, `telegram_proxy_auth_secret` и
 `telegram_proxy_global_test`. Агент должен
 иметь Python 3, доступ к PyPI и возможность установить Chromium. Pipeline поддерживает
-Unix и Windows agents, отключает параллельные сборки и архивирует JSON-отчёт.
+Unix и Windows agents, отключает параллельные сборки и архивирует JSON-отчёт. Unit-тесты
+запускаются отдельным этапом: их падение помечает build как UNSTABLE, но не блокирует
+запуск availability checker.
 
 На Unix Jenkins agent зависимости сохраняются в `/var/lib/jenkins/shared/Checker_mts_gpon/venv`,
 pip cache — в `/var/lib/jenkins/.cache/pip`, а Playwright browsers — в

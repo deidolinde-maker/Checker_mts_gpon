@@ -46,12 +46,29 @@ pipeline {
                     }
                 }
                 script {
+                    int testRc
+                    if (isUnix()) {
+                        testRc = sh(returnStatus: true, script: '"$VENV_DIR/bin/python" -m pytest -q tests')
+                    } else {
+                        testRc = bat(returnStatus: true, script: '"%VENV_DIR%\\Scripts\\python.exe" -m pytest -q tests')
+                    }
+                    if (testRc != 0) {
+                        currentBuild.result = 'UNSTABLE'
+                        echo "Unit tests failed with exit code ${testRc}; checker will still run."
+                    }
+                }
+            }
+        }
+
+        stage('Checker') {
+            steps {
+                script {
                     def runChecker = {
                         int rc
                         if (isUnix()) {
-                            rc = sh(returnStatus: true, script: '"$VENV_DIR/bin/python" -m pytest -q tests && "$VENV_DIR/bin/python" checker.py')
+                            rc = sh(returnStatus: true, script: '"$VENV_DIR/bin/python" checker.py')
                         } else {
-                            rc = bat(returnStatus: true, script: '"%VENV_DIR%\\Scripts\\python.exe" -m pytest -q tests && "%VENV_DIR%\\Scripts\\python.exe" checker.py')
+                            rc = bat(returnStatus: true, script: '"%VENV_DIR%\\Scripts\\python.exe" checker.py')
                         }
                         if (rc == 2) {
                             currentBuild.result = 'UNSTABLE'
