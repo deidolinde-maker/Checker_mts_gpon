@@ -141,6 +141,10 @@ def proxy_specs() -> list[tuple[str, str | None]]:
     return [(name, os.getenv(name)) for name in ("PROXY_1_URL", "PROXY_2_URL") if os.getenv(name)]
 
 
+def proxies_enabled() -> bool:
+    return os.getenv("PROXIES_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+
+
 def normalize_proxy(value: str) -> ProxyConfig:
     """Accept URL form or HOST:PORT:USERNAME:PASSWORD from Jenkins Secret Text."""
     raw = value.strip()
@@ -186,6 +190,9 @@ def direct_preflight(timeout: float = 10.0) -> bool:
 
 
 def choose_proxy() -> tuple[ProxyConfig | None, str | None]:
+    if not proxies_enabled():
+        logger.info("[NETWORK] PROXIES_ENABLED=false: proxy не используется")
+        return None, "direct"
     mode = os.getenv("NETWORK_MODE", "").strip().lower()
     if not mode:
         mode = "proxy" if os.getenv("PROXIES_ENABLED", "true").lower() in {"1", "true", "yes"} else "direct"
@@ -220,6 +227,8 @@ def choose_proxy() -> tuple[ProxyConfig | None, str | None]:
 
 def configured_proxy_candidates() -> list[tuple[ProxyConfig, str]]:
     """Return proxy candidates without selecting one for the whole run."""
+    if not proxies_enabled():
+        return []
     mode = os.getenv("NETWORK_MODE", "auto").strip().lower()
     if mode == "direct":
         return []

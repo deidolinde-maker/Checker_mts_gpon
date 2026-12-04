@@ -30,6 +30,7 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             set -e
+                            rm -f "$REPORT_FILE"
                             mkdir -p "$CHECKER_CACHE_DIR" "$PIP_CACHE_DIR" "$PLAYWRIGHT_BROWSERS_PATH"
                             if [ ! -x "$VENV_DIR/bin/python" ]; then python3 -m venv "$VENV_DIR"; fi
                             "$VENV_DIR/bin/python" -m pip install -r requirements.txt
@@ -37,6 +38,7 @@ pipeline {
                         '''
                     } else {
                         bat '''
+                            if exist "%REPORT_FILE%" del /q "%REPORT_FILE%"
                             if not exist "%VENV_DIR%\\Scripts\\python.exe" py -m venv "%VENV_DIR%"
                             "%VENV_DIR%\\Scripts\\python.exe" -m pip install -r requirements.txt
                             "%VENV_DIR%\\Scripts\\python.exe" -m playwright install chromium

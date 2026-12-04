@@ -80,6 +80,7 @@ def test_classifies_navigation_errors(message, expected):
 
 def test_proxy_can_be_disabled(monkeypatch):
     monkeypatch.setenv("PROXIES_ENABLED", "false")
+    monkeypatch.setenv("NETWORK_MODE", "auto")
     monkeypatch.setenv("PROXY_1_URL", "http://invalid-proxy-1")
     monkeypatch.setenv("PROXY_2_URL", "http://invalid-proxy-2")
     assert choose_proxy() == (None, "direct")
