@@ -462,6 +462,7 @@ def main() -> int:
 
 
 TELEGRAM_TEXT_LIMIT = 3500
+TELEGRAM_ALERT_MENTION = "@Vlados_DudeQA_bot"
 
 
 def format_russian_notification(report: RunReport) -> str:
@@ -473,6 +474,8 @@ def format_russian_notification(report: RunReport) -> str:
         f"🔗 Всего URL: {report.total}", f"✅ Успешно: {report.passed}",
         f"❌ Ошибки: {report.failed}", f"⚠️ Предупреждения: {report.warnings}",
     ]
+    if report.status == "FAILURE":
+        lines.insert(0, TELEGRAM_ALERT_MENTION)
     if report.detection_error:
         label = "Ошибка определения версии" if report.error_type == "VERSION_DETECTION_ERROR" else "Ошибка запуска"
         lines.extend(["", f"🧩 Тип ошибки: {report.error_type or 'CHECKER_ERROR'}",

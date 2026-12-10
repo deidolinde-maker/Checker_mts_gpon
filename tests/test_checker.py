@@ -144,6 +144,7 @@ def test_notification_groups_failed_urls_by_error_type():
     assert "Страницы (2):" in message
     assert "- https://mts-home-gpon.ru/a" in message
     assert "- https://mts-home-gpon.ru/b" in message
+    assert message.startswith("@Vlados_DudeQA_bot\n")
     assert "📡 Ответ:" not in message
 
 
